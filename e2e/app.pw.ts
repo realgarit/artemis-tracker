@@ -385,6 +385,46 @@ test('media archive filters by mission, event, and type and offers the timed eve
   await expect(archive.getByText('archive', { exact: true })).toBeVisible()
 })
 
+test('Zimmerwald footage opens a shareable 2D replay at the start of its UTC window', async ({ page, context }) => {
+  const sharedPath = '/artemis-ii?t=2026-04-03T01%3A46%3A00.000Z&view=2d'
+  const expectReplayAtClipStart = async (target: typeof page) => {
+    await expect(target.getByRole('heading', { name: /2d trajectory and mission replay/i })).toBeVisible()
+    const replay = target.getByRole('region', { name: /2d trajectory and mission replay/i })
+    await expect(replay.getByText('2026-04-03T01:46:00 UTC', { exact: true })).toHaveAttribute('datetime', '2026-04-03T01:46:00.000Z')
+    await expect(replay.getByRole('link', { name: /selected mission epoch 2026-04-03T01:46:00\.000Z/i })).toBeVisible()
+    await expect(target.getByRole('textbox', { name: /jump to utc time/i })).toHaveValue('2026-04-03T01:46:00.000Z')
+    await expect(target.getByText('Orion · selected time')).toBeVisible()
+    await expect(target.getByText(/NASA ephemeris does not cover this UTC time/i)).toHaveCount(0)
+  }
+
+  await page.goto('/artemis-i?view=2d', { waitUntil: 'domcontentloaded' })
+  const otherMissionArchive = page.getByRole('region', { name: /artemis i mission media/i })
+  await otherMissionArchive.getByLabel('Filter by mission').selectOption('all')
+  const crossLink = otherMissionArchive.getByRole('listitem').filter({ hasText: 'Zimmerwald Observatory' }).getByRole('link', { name: /replay from 01:46 utc/i })
+  await expect(crossLink).toHaveAttribute('href', sharedPath)
+
+  await page.goto('/artemis-ii?view=2d', { waitUntil: 'domcontentloaded' })
+  const card = page.getByRole('region', { name: /artemis ii mission media/i }).getByRole('listitem').filter({ hasText: 'Zimmerwald Observatory' })
+  await expect(card.getByText('Media date: 3 April 2026, 01:46–03:03 UTC')).toBeVisible()
+  await expect(card.getByRole('link', { name: /open aiub resource/i })).toHaveAttribute('href', 'https://www.aiub.unibe.ch/research/zimmerwald_observatory/artemis_ii/index_eng.html')
+  await expect(card.getByRole('link', { name: /media-use guidance/i })).toHaveCount(0)
+  await card.getByRole('button', { name: /replay from 01:46 utc/i }).click()
+  await expect(page).toHaveURL((url) => url.searchParams.get('t') === '2026-04-03T01:46:00.000Z' && !url.searchParams.has('event'))
+  await expectReplayAtClipStart(page)
+
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: /copy moment link/i }).click()
+  const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()))
+  expect(copied.searchParams.get('t')).toBe('2026-04-03T01:46:00.000Z')
+  expect(copied.searchParams.get('view')).toBe('2d')
+
+  const recipient = await context.newPage()
+  await recipient.goto(`${copied.pathname}${copied.search}`, { waitUntil: 'domcontentloaded' })
+  await expectReplayAtClipStart(recipient)
+  await recipient.goto(sharedPath, { waitUntil: 'domcontentloaded' })
+  await expectReplayAtClipStart(recipient)
+})
+
 test('keyboard activation switches mission, seeks a cited event, and copies its moment link', async ({ page, context }) => {
   await page.goto('/artemis-ii?view=2d', { waitUntil: 'domcontentloaded' })
   const currentPhase = page.getByRole('button', { name: /replay high earth orbit, beginning/i })

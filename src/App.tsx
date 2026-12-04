@@ -262,7 +262,7 @@ function DashboardWorkspace({ missionId }: { missionId: string }) {
   }, [missionId])
 
   const seek = useCallback((epoch: string) => updateMissionTime(epoch, true), [updateMissionTime])
-  const seekEvent = useCallback((epoch: string, eventId: string) => updateMissionTime(epoch, true, eventId), [updateMissionTime])
+  const seekEvent = useCallback((epoch: string, eventId?: string) => updateMissionTime(epoch, true, eventId), [updateMissionTime])
   const notifyReplayDay = useCallback((day: number) => updateMissionTime(new Date(launchTime + day * 86400000).toISOString()), [launchTime, updateMissionTime])
 
   const updateView = useCallback((useLightweight: boolean) => {
