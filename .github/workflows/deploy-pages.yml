@@ -58,9 +58,6 @@ jobs:
       - name: Refresh public data snapshots
         run: npm run generate-data
 
-      - name: Run tests
-        run: npm test
-
       - name: Build frontend
         run: npm run build
 

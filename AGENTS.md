@@ -9,6 +9,8 @@ Keep the GitHub Pages deployment workflow aligned with the Vite build and preser
 
 ## Working notes
 
+- 2026-12-10: CI is hosting only (owner's decision for all his repositories). `validate.yml` only builds, and the Pages deploy runs no tests. Run the checks on your machine before a PR. CI will not catch a failing test. Dependabot merges every minor and patch update by itself now; major updates wait for a person.
+
 - 2026-10-19: TypeScript 7.0.2 (native Go compiler) is used for the site and the
   legacy api/. Nothing here uses the TypeScript JS API: there is no ESLint or
   typescript-eslint, and Vite, tsx and Playwright transpile without the
