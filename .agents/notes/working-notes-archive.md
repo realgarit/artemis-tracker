@@ -2,6 +2,8 @@
 
 Older `AGENTS.md` Working notes bullets moved here verbatim on 2026-12-21 to keep root `AGENTS.md` within the 24 KB (Antigravity) / 32 KiB (Codex) budgets.
 
+- NOAA SWPC and NASA DSN are current Earth-context feeds. Public snapshots use schema version 1 and retain observation timestamps when a refresh fails; `public/data/status.json` records feed health. Never reuse current weather or DSN readings as historical mission data.
+
 - `/compare`, event replays, charts, moment links, bookmarks, and exports use the shared UTC mission clock. The route-only 2D view avoids importing WebGL assets until 3D is requested.
 
 - Offline mission packs are opt-in and managed by Cache Storage. The 3D model and textures are optional; external NASA media remains linked rather than cached or rehosted.

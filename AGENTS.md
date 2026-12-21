@@ -22,6 +22,7 @@ Keep the GitHub Pages deployment workflow aligned with the Vite build and preser
 <!-- Any agent: keep at most 5–10 short dated bullets (YYYY-MM-DD — note). Prune stale notes, fold durable rules into sections above, or spill longer logs to .agents/notes/ or docs/ so AGENTS.md stays lean. -->
 
 - Earlier working notes archived in [`.agents/notes/working-notes-archive.md`](.agents/notes/working-notes-archive.md).
+- 2026-12-10: CI is hosting only (owner's decision for all his repositories). `validate.yml` only builds, and the Pages deploy runs no tests. Run the checks on your machine before a PR. CI will not catch a failing test. Dependabot merges every minor and patch update by itself now; major updates wait for a person.
 - 2026-10-19: TypeScript 7.0.2 (native Go compiler) is used for the site and the
   legacy api/. Nothing here uses the TypeScript JS API: there is no ESLint or
   typescript-eslint, and Vite, tsx and Playwright transpile without the
@@ -45,4 +46,3 @@ Keep the GitHub Pages deployment workflow aligned with the Vite build and preser
 - The workflow copies `dist/index.html` to `dist/404.html` so the client-side mission routes work on direct navigation.
 - The former Azure Static Web Apps origin is no longer serving the API; the published frontend must not reintroduce `/api/artemis/*` runtime calls.
 - Flown mission replays use NASA/JSC OEM spacecraft vectors and time-matched JPL Horizons Moon vectors. Source archives and checksums live in `data/sources/`; `npm run prepare:ephemeris` rebuilds the checked-in generated dataset. Re-run `npm run fetch:ephemeris` only when deliberately refreshing the Moon input, then inspect source hashes and reference checks.
-- NOAA SWPC and NASA DSN are current Earth-context feeds. Public snapshots use schema version 1 and retain observation timestamps when a refresh fails; `public/data/status.json` records feed health. Never reuse current weather or DSN readings as historical mission data.
