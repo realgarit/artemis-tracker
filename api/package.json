@@ -12,7 +12,7 @@
     "@azure/functions": "^4.17.1"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "@types/node": "^22.20.8",
     "azure-functions-core-tools": "^4.17.0"
   },
